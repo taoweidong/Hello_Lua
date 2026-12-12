@@ -15,6 +15,16 @@
    3. 也可以单独运行某一课，例如：  lua src/03_data_types.lua
 ================================================================================ ]]
 
+--================ 编码自适配：解决 Windows 控制台中文乱码 ================
+-- 根因：Windows 控制台默认代码页是 936(GBK)，而本项目源码与 print 输出
+--       都是 UTF-8 字节，控制台按 GBK 解码 UTF-8 字节就会显示乱码。
+-- 对策：检测到 Windows 时，自动把控制台切换到 UTF-8 代码页(65001)，
+--       之后中文即可正常显示，无需用户手动执行 chcp。
+-- os.getenv("OS") 在 Windows 下返回 "Windows_NT"，是可靠的平台判据。
+if os.getenv("OS") then
+    os.execute("chcp 65001 >nul")
+end
+
 -- 让 require 能找到 src/ 和 src/modules/ 下的自定义模块（第10课使用）
 -- package.path 是 Lua 的模块搜索路径，"?" 会被替换成模块名
 package.path = "./src/?.lua;./src/modules/?.lua;" .. package.path
